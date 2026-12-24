@@ -1,0 +1,3 @@
+# Feature status and remaining work
+Included in starter: account registration/login/logout, cookie JWT auth, board creation/listing, default columns, add/rename/delete columns, create/delete tasks, task editing API, dnd-kit task movement, board room event broadcasting, basic responsive layout.
+Complete and verify before final submission: socket authentication via shared cookie/session (currently client socket token handoff is an extension), real-time two-browser sync, board invitations/shareable links, membership management, presence UI, dark mode, full task detail/label editor, order normalization/race handling, robust error UX, Jest/Supertest integration tests, production security review.

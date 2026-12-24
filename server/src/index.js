@@ -1,0 +1,6 @@
+import "dotenv/config";import {createServer} from "node:http";import {Server} from "socket.io";import jwt from "jsonwebtoken";import {app} from "./app.js";import {connectDB} from "./config/db.js";
+const httpServer=createServer(app);const io=new Server(httpServer,{cors:{origin:process.env.CLIENT_URL||"http://localhost:5173",credentials:true}});
+io.use((socket,next)=>{try{const raw=socket.handshake.headers.cookie||"";const token=raw.split(";").map(v=>v.trim()).find(v=>v.startsWith("token="))?.slice(6);if(!token)return next(new Error("Authentication required"));socket.data.user=jwt.verify(decodeURIComponent(token),process.env.JWT_SECRET);next();}catch{return next(new Error("Invalid socket token"));}});
+io.on("connection",socket=>{socket.on("board:join",async({boardId}={})=>{if(!boardId)return;const {default:Board}=await import("./models/Board.js");const board=await Board.findOne({_id:boardId,members:socket.data.user.id});if(board){socket.join(`board:${boardId}`);socket.to(`board:${boardId}`).emit("user:joined",{userId:socket.data.user.id});}});socket.on("board:leave",({boardId}={})=>{if(boardId)socket.leave(`board:${boardId}`);});});
+app.set("io",io);
+const port=Number(process.env.PORT||5000);connectDB().then(()=>httpServer.listen(port,()=>console.log(`TaskFlow API listening on ${port}`))).catch(e=>{console.error(e.message);process.exit(1);});

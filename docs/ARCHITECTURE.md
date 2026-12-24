@@ -1,0 +1,2 @@
+# Architecture and data flow
+React SPA calls Express REST APIs for CRUD and subscribes to Socket.io events. Express validates JWT cookie authentication and checks board membership. Mongoose models store Users, Boards, Columns and Tasks. Socket.io joins authenticated users to `board:<boardId>` rooms only. Task movement uses a MongoDB transaction. Events include `task:moved`, `task:created`, `task:deleted` and `user:joined`.
